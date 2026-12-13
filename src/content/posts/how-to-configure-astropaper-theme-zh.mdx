@@ -1,0 +1,323 @@
+---
+author: Sat Naing
+pubDatetime: 2022-09-23T04:58:53Z
+modDatetime: 2026-06-03T00:00:00.000Z
+title: 如何配置 AstroPaper 主题
+slug: how-to-configure-astropaper-theme-zh
+featured: true
+draft: false
+tags:
+  - configuration
+  - docs
+description: 如何让 AstroPaper 主题完全属于你。
+---
+import ResponsiveTable from '@/components/ResponsiveTable.astro';
+
+本指南介绍 AstroPaper 中可用的配置选项——从站点元数据和功能开关，到字体、社交链接和布局设置。
+
+## 配置 astro-paper.config.ts
+
+所有站点级配置都位于项目根目录的 `astro-paper.config.ts` 中。使用 `defineAstroPaperConfig()` 可以获得完整的 IntelliSense 支持：
+
+```ts file="astro-paper.config.ts"
+import { defineAstroPaperConfig } from "./src/types/config";
+
+export default defineAstroPaperConfig({
+  site: {
+    url: "https://your-site.com/", // replace with your deployed URL
+    title: "AstroPaper",
+    description: "A minimal, responsive and SEO-friendly Astro blog theme.",
+    author: "Sat Naing",
+    profile: "https://satnaing.dev",
+    ogImage: "default-og.jpg",
+    lang: "en",
+    timezone: "Asia/Bangkok",
+    dir: "ltr",
+  },
+  posts: {
+    perPage: 4,
+    perIndex: 4,
+  },
+  features: {
+    lightAndDarkMode: true,
+    dynamicOgImage: true,
+    showArchives: true,
+    showBackButton: true,
+    editPost: {
+      enabled: true,
+      url: "https://github.com/satnaing/astro-paper/edit/main/",
+    },
+    search: "pagefind",
+    toc: true,
+  },
+  socials: [
+    { name: "github", url: "https://github.com/satnaing/astro-paper" },
+    { name: "x", url: "https://x.com/username" },
+    { name: "linkedin", url: "https://www.linkedin.com/in/username/" },
+    { name: "mail", url: "mailto:yourmail@gmail.com" },
+  ],
+  shareLinks: [
+    { name: "whatsapp", url: "https://wa.me/?text=" },
+    { name: "facebook", url: "https://www.facebook.com/sharer.php?u=" },
+    { name: "x", url: "https://x.com/intent/post?url=" },
+    { name: "telegram", url: "https://t.me/share/url?url=" },
+    { name: "mail", url: "mailto:?subject=See%20this%20post&body=" },
+  ],
+});
+```
+
+### `site` 选项
+
+<ResponsiveTable>
+
+| 选项                 | 说明                                                                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `url`                | 你部署后的网站 URL。用于 canonical URL、OG 图片 URL、RSS 订阅源和站点地图。在生产环境中必须正确设置。                                          |
+| `title`              | 你的站点名称。                                                                                                                                 |
+| `description`        | 你的站点描述。对 SEO 和社交媒体分享很有用。                                                                                                    |
+| `author`             | 你的名字。用作文章的默认作者。                                                                                                                 |
+| `profile`            | 你的个人网站/作品集网址，用于结构化数据。如果没有，请设置为 `undefined`。                                                                     |
+| `ogImage`            | `/public` 中的默认 OG 图片文件名（例如 `"default-og.jpg"`）。当文章未设置专属 OG 图片且 `dynamicOgImage` 被禁用时使用。                       |
+| `lang`               | `<html lang="...">` 使用的 HTML ISO 语言代码。默认为 `"en"`。                                                                                 |
+| `timezone`           | 文章日期使用的 IANA 时区（例如 `"Asia/Bangkok"`）。确保本地环境与已部署站点的时间戳保持一致。                                                 |
+| `dir`                | `<html dir="...">` 的文字方向。支持 `"ltr"` \| `"rtl"` \| `"auto"`。                                                                           |
+| `googleVerification` | Google Search Console 验证 meta 标签的值。可选。优先级高于 `PUBLIC_GOOGLE_SITE_VERIFICATION` 环境变量。                                        |
+
+</ResponsiveTable>
+
+### `posts` 选项
+
+<ResponsiveTable>
+
+| 选项                  | 说明                                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `perPage`             | 分页列表页每页显示的文章数量。默认为 `4`。                                                                                       |
+| `perIndex`            | 首页「最近」板块中显示的文章数量。默认为 `4`。                                                                                   |
+| `scheduledPostMargin` | **已弃用。** 不再生效，请参见[定时发布文章](#定时发布文章)。可以安全地从配置中删除。 |
+
+</ResponsiveTable>
+
+### 定时发布文章
+
+带有未来 `pubDatetime` 的文章会被排除在构建之外（不生成页面、不出现在链接中、不进入 RSS 条目），直到它的发布日到来。
+
+发布以「天」为单位。文章会从其 `pubDatetime` 日期当天开始时起显示，时区取 `site.timezone`（或文章自身的 `timezone`）。`pubDatetime` 中的具体时刻不会影响它何时出现。
+
+这一检查在构建时进行，因此定时文章会在其发布日当天或之后的首次构建中出现。如果想在不推送代码的情况下发布，可以添加每日定时构建。详见 wiki 中的[定时发布文章](https://github.com/satnaing/astro-paper/wiki/Configuration#scheduled-posts)。
+
+### `features` 选项
+
+<ResponsiveTable>
+
+| 选项               | 说明                                                                                                                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lightAndDarkMode` | 启用或禁用浅色/深色模式切换。默认为 `true`。                                                                                                                                                                                               |
+| `dynamicOgImage`   | 当 frontmatter 中未指定 `ogImage` 时，为每篇文章生成动态 OG 图片。默认为 `true`。详情参见[权衡说明](https://astro-paper.pages.dev/posts/dynamic-og-image-generation-in-astropaper-blog-posts/#trade-off)。 |
+| `showArchives`     | 显示 `/archives` 页面及其页头链接。默认为 `true`。                                                                                                                                                                                        |
+| `showBackButton`   | 在文章页面显示“返回”按钮。默认为 `true`。                                                                                                                                                                                                  |
+| `editPost`         | 显示在文章标题下方的“编辑页面”链接。设置 `enabled: true` 并提供仓库编辑 URL 的基础 `url`。可通过 `hideEditPost` frontmatter 按文章单独覆盖。                                                                                               |
+| `search`           | 搜索提供方。默认为 `"pagefind"`。设置为 `false` 可完全禁用搜索。                                                                                                                                                                           |
+| `toc` | 为包含 2 个及以上 h2/h3 标题的文章生成目录：在宽屏上显示在文章旁边，在小屏上收纳在浮动按钮之后。默认为 `true`。可通过 `hideToc` frontmatter 按文章单独覆盖。 |
+
+</ResponsiveTable>
+
+## 调整布局宽度
+
+整个博客的默认 `max-width` 为 `768px`（`max-w-3xl`）。如果想修改它，请更新 `src/styles/global.css` 中的 `max-w-app` 工具类：
+
+```css file="src/styles/global.css"
+@utility max-w-app {
+  /* [!code --:1] */
+  @apply max-w-3xl;
+  /* [!code ++:1] */
+  @apply max-w-4xl xl:max-w-5xl;
+}
+```
+
+你可以在 [Tailwind CSS 文档](https://tailwindcss.com/docs/max-width)中查看更多 `max-width` 取值。
+
+侧边目录会利用正文栏旁边剩余的空间，因此正文栏越宽，目录就越窄。在 `max-w-5xl` 下，它在 1280px 宽的屏幕上宽度为 120px。当空间小于该值时，目录会改为从浮动按钮中展开。
+
+## 配置 Logo 或标题
+
+![指向网站 Logo 的箭头](https://res.cloudinary.com/noezectz/v1663911318/astro-paper/AstroPaper-logo-config_goff5l.png)
+
+你有 3 种选择：
+
+### 选项 1：站点标题文字
+
+这是最简单的方式。更新 `astro-paper.config.ts` 中的 `site.title` 即可。
+
+### 选项 2：Astro 的 SVG 组件
+
+如果你想使用 SVG Logo，可以选择这种方式。
+
+- 首先在 `src/assets/` 目录中放入一个 SVG。（例如 `src/assets/dummy-logo.svg`）
+- 然后在 `Header.astro` 中引入该 SVG
+
+  ```astro file="src/components/Header.astro"
+  ---
+  // ...
+  import DummyLogo from "@/assets/dummy-logo.svg";
+  ---
+  ```
+
+- 最后，用引入的 Logo 替换 `{config.site.title}`。
+
+  ```html
+  <a
+    href="/"
+    class="absolute py-1 text-left text-2xl leading-7 font-semibold whitespace-nowrap sm:static"
+  >
+    <DummyLogo class="scale-75 dark:invert" />
+    <!-- {config.site.title} -->
+  </a>
+  ```
+
+这种方式最大的优点是你可以按需自定义 SVG 样式。在上面的示例中，可以看到 SVG Logo 的颜色如何在深色模式下被反色。
+
+### 选项 3：Astro 的 Image 组件
+
+如果你的 Logo 是图片但不是 SVG，可以使用 Astro 的 Image 组件。
+
+- 将你的 Logo 放入 `src/assets/` 目录。（例如 `src/assets/dummy-logo.png`）
+- 在 `Header.astro` 中引入 `Image` 和你的 Logo
+
+  ```astro file="src/components/Header.astro"
+  ---
+  // ...
+  import { Image } from "astro:assets";
+  import dummyLogo from "@/assets/dummy-logo.png";
+  ---
+  ```
+
+- 然后，用引入的 Logo 替换 `{config.site.title}`。
+
+  ```astro
+  <a
+    href="/"
+    class="absolute py-1 text-left text-2xl leading-7 font-semibold whitespace-nowrap sm:static"
+  >
+    <Image src={dummyLogo} alt="My Blog" class="dark:invert" />
+    <!-- {config.site.title} -->
+  </a>
+  ```
+
+使用这种方式，你仍然可以通过 CSS 类调整图片的外观。不过这未必总能满足你的需求。如果你需要根据浅色或深色模式显示不同的 Logo 图片，请查看 `Header.astro` 组件中是如何处理浅色/深色图标的。
+
+## 配置社交链接
+
+![指向社交链接图标的箭头](https://github.com/user-attachments/assets/8b895400-d088-442f-881b-02d2443e00cf)
+
+社交链接在 `astro-paper.config.ts` 的 `socials` 数组中配置。每个条目都需要一个 `name`（与 `src/assets/icons/socials/` 中的 SVG 文件名匹配）和一个 `url`：
+
+```ts file="astro-paper.config.ts"
+export default defineAstroPaperConfig({
+  // ...
+  socials: [
+    { name: "github", url: "https://github.com/satnaing/astro-paper" },
+    { name: "x", url: "https://x.com/username" },
+    { name: "linkedin", url: "https://www.linkedin.com/in/username/" },
+    { name: "mail", url: "mailto:yourmail@gmail.com" },
+  ],
+});
+```
+
+要添加默认列表之外的社交平台，请将其 SVG 图标放入 `src/assets/icons/socials/`，并在数组中新增一个条目。`name` 必须与去掉 `.svg` 扩展名后的 SVG 文件名一致。
+
+## 配置分享链接
+
+![指向分享链接图标的箭头](https://github.com/user-attachments/assets/4f930b68-b625-45df-8c41-e076dd2b838e)
+
+分享链接在 `shareLinks` 数组中配置。每个条目都需要一个 `name`（与 `src/assets/icons/socials/` 中的某个 SVG 匹配）和一个基础 `url`，文章 URL 会追加在其后：
+
+```ts file="astro-paper.config.ts"
+export default defineAstroPaperConfig({
+  // ...
+  shareLinks: [
+    { name: "whatsapp", url: "https://wa.me/?text=" },
+    { name: "facebook", url: "https://www.facebook.com/sharer.php?u=" },
+    { name: "x", url: "https://x.com/intent/post?url=" },
+    { name: "telegram", url: "https://t.me/share/url?url=" },
+    { name: "mail", url: "mailto:?subject=See%20this%20post&body=" },
+  ],
+});
+```
+
+## 配置字体
+
+AstroPaper 使用 Astro 的[字体 API](https://docs.astro.build/en/guides/fonts/)，默认字体为 [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code)。这能在所有平台上提供一致的排版效果，并自动进行字体优化，包括预加载和缓存。
+
+### 使用默认字体
+
+该字体已在 `astro.config.ts` 中自动配置，并在 `Layout.astro` 中加载。使用默认的 Google Sans Code 字体无需任何额外配置。
+
+### 自定义字体
+
+要使用其他字体，需要更新四个地方：
+
+1. **更新 `astro.config.ts` 中的字体配置：**
+
+```ts file="astro.config.ts"
+import { defineConfig, fontProviders } from "astro/config";
+
+export default defineConfig({
+  // ...
+  fonts: [
+    {
+      name: "Your Font Name", // [!code highlight]
+      cssVariable: "--font-your-font", // [!code highlight]
+      provider: fontProviders.google(),
+      fallbacks: ["monospace"],
+      weights: [300, 400, 500, 600, 700],
+      styles: ["normal", "italic"],
+      formats: ["woff", "ttf"], // keep this, the OG image routes need a TrueType file
+    },
+  ],
+});
+```
+
+2. **更新 `Layout.astro` 中的 Font 组件：**
+
+```astro file="src/layouts/Layout.astro"
+---
+import { Font } from "astro:assets";
+// ...
+---
+
+<head>
+  <!-- ... -->
+  <Font
+    cssVariable="--font-your-font"
+    preload={[{ subset: "latin", weight: 400, style: "normal" }]}
+  />
+  <!-- ... -->
+</head>
+```
+
+3. **更新 `src/styles/theme.css` 中的 CSS 变量映射：**
+
+```css file="src/styles/theme.css"
+@theme inline {
+  --font-app: var(--font-your-font); /* [!code highlight] */
+  /* ... */
+}
+```
+
+`--font-app` 变量通过 `font-app` Tailwind 工具类在整个主题中使用，因此只需更新这一个变量，你的自定义字体就会在各处生效。
+
+4. **更新 OG 图片路由：**
+
+`src/pages/og.png.ts` 和 `src/pages/posts/[...slug]/index.png.ts` 通过 `fontData["--font-google-sans-code"]` 加载字体文件。请在这两个文件中把该键改为新的 `cssVariable`，否则 `astro check` 会报错 `Property '--font-google-sans-code' does not exist`。
+
+```ts file="src/pages/og.png.ts"
+const fonts = fontData["--font-your-font"]; // [!code highlight]
+```
+
+> [!WARNING]
+> 请确保字体名称与 [Google Fonts](https://fonts.google.com) 上显示的完全一致。对于其他字体提供方或本地字体，请参阅 [Astro 字体文档](https://docs.astro.build/en/guides/fonts/)。
+
+## 另请参阅
+
+- [自定义 AstroPaper 主题配色方案](https://astro-paper.pages.dev/posts/customizing-astropaper-theme-color-schemes/) —— 通过 `src/styles/theme.css` 修改或新增配色方案。
+- [添加新文章](https://astro-paper.pages.dev/posts/adding-new-posts-in-astropaper-theme/) —— frontmatter 字段参考与文件约定。

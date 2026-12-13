@@ -1,0 +1,299 @@
+---
+author: Sat Naing
+pubDatetime: 2022-09-23T15:22:00Z
+modDatetime: 2026-11-01T10:00:00.000Z
+title: 在 AstroPaper 主题中添加新文章
+slug: adding-new-posts-in-astropaper-theme-zh
+featured: true
+draft: false
+tags:
+  - docs
+description: "使用 AstroPaper 主题创建或添加新文章时的一些规则与建议。"
+---
+import ResponsiveTable from '@/components/ResponsiveTable.astro';
+
+本指南介绍在 AstroPaper 中创建新文章的规则与约定——文件存放位置、frontmatter 字段、图片以及语法高亮。
+
+<figure>
+  <img
+    src="https://images.pexels.com/photos/159618/still-life-school-retro-ink-159618.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"
+    alt="Free Classic wooden desk with writing materials, vintage clock, and a leather bag. Stock Photo"
+  />
+  <figcaption class="text-center">
+    图片由{" "}
+    <a href="https://www.pexels.com/photo/brown-wooden-desk-159618/">Pixabay</a>
+  </figcaption>
+</figure>
+
+## 创建文章
+
+要撰写一篇新文章，请在 `src/content/posts/` 目录中创建一个 markdown（或 MDX）文件。
+
+你可以把文章整理到子目录中，让内容更易于管理。子目录名称会成为文章 URL 的一部分。例如，`src/content/posts/2025/example-post.md` 将可通过 `/posts/2025/example-post` 访问。
+
+如果你只想用子目录来整理文件，而不影响 URL，请在文件夹名称前加上下划线（`_`）。
+
+```bash
+# Example: post file paths and their URLs
+src/content/posts/very-first-post.md          -> mysite.com/posts/very-first-post
+src/content/posts/2025/example-post.md        -> mysite.com/posts/2025/example-post
+src/content/posts/_2026/another-post.md       -> mysite.com/posts/another-post
+src/content/posts/docs/_legacy/how-to.md      -> mysite.com/posts/docs/how-to
+src/content/posts/Example Dir/Dummy Post.md   -> mysite.com/posts/example-dir/dummy-post
+```
+
+> [!TIP]
+> 文件名以 `_` 开头的文件完全不会被当作文章加载，因此你可以在文章旁边保存笔记或未完成的内容。下划线目录只是不会出现在 URL 中：该目录下的文章仍会发布。如果想让某篇文章不发布，请在其 frontmatter 中设置 `draft: true`。
+
+## frontmatter
+
+frontmatter 是存放文章元数据的主要位置。它以 YAML 格式位于文件顶部。关于 frontmatter 及其用法的更多内容，请参阅 [Astro 文档](https://docs.astro.build/en/guides/markdown-content/)。
+
+以下是每篇文章可用的 frontmatter 属性列表：
+
+<ResponsiveTable variant="striped-minimal">
+
+| Property           | Description                                                                                                                         | Remark                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **_title_**        | 文章标题。(h1)                                                                                                                      | 必填<sup>\*</sup>                              |
+| **_description_**  | 文章描述。用于文章摘要以及该文章的站点描述。                                                                                        | 必填<sup>\*</sup>                              |
+| **_pubDatetime_**  | 发布日期时间，采用 ISO 8601 格式。                                                                                                  | 必填<sup>\*</sup>                              |
+| **_modDatetime_**  | 修改日期时间，采用 ISO 8601 格式。（仅在文章被修改时才添加该属性）                                                                 | 可选                                           |
+| **_author_**       | 文章作者。                                                                                                                          | 默认 = `site.author`                           |
+| **_featured_**     | 是否在首页的精选区域展示该文章。                                                                                                    | 默认 = false                                   |
+| **_draft_**        | 将该文章标记为“未发布”。                                                                                                            | 默认 = false                                   |
+| **_tags_**         | 该文章的相关关键词。以 YAML 数组格式书写。                                                                                          | 默认 = others                                  |
+| **_ogImage_**      | 文章的 OG 图片。适用于社交媒体分享和 SEO。可以是远程 URL，也可以是相对于当前文件夹的图片路径。                                     | 默认 = `site.ogImage` 或自动生成的 OG 图片     |
+| **_canonicalURL_** | 规范 URL（绝对路径），用于该文章已在其他来源存在的情况。                                                                           | 默认 = `Astro.site` + `Astro.url.pathname`     |
+| **_hideEditPost_** | 隐藏文章标题下方的“编辑文章”按钮。仅对当前文章生效。                                                                                | 默认 = false                                   |
+| **_hideToc_**      | 隐藏该文章的目录。仅对当前文章生效。                                                                                                | 默认 = false                                   |
+| **_timezone_**     | 为当前文章指定 IANA 格式的时区。仅对该文章覆盖全局的 `site.timezone` 配置。                                                         | 默认 = `site.timezone`                         |
+
+</ResponsiveTable>
+
+> [!TIP]
+> 在控制台中运行 `new Date().toISOString()` 即可获得 ISO 8601 格式的日期时间。
+
+frontmatter 中只有 `title`、`description` 和 `pubDatetime` 字段是必须指定的。
+
+标题和描述（摘要）对搜索引擎优化（SEO）很重要，因此 AstroPaper 建议你在所有文章中都填写这两项。
+
+如果你在文章中省略了 `tags`（换句话说，没有指定任何标签），该文章将使用默认标签 `others`。你可以在 `src/content.config.ts` 中设置默认标签：
+
+```ts file="src/content.config.ts"
+// ...
+tags: z.array(z.string()).default(["others"]), // replace "others" with whatever you want
+// ...
+```
+
+### frontmatter 示例
+
+下面是一篇文章的 frontmatter 示例。
+
+```yaml file="src/content/posts/sample-post.md"
+---
+title: The title of the post
+author: your name
+pubDatetime: 2022-09-21T05:17:19Z
+featured: true
+draft: false
+tags:
+  - some
+  - example
+  - tags
+ogImage: ../../assets/images/example.png # src/assets/images/example.png
+# ogImage: "https://example.org/remote-image.png" # remote URL
+description: This is the example description of the example post.
+canonicalURL: https://example.org/my-article-was-already-posted-here
+---
+```
+
+### VS Code 代码片段（可选）
+
+AstroPaper 内置了工作区代码片段，可以加快创建新文章的速度：
+
+- **frontmatter**：插入推荐的 frontmatter 块
+- **template**：插入基础文章模板
+
+这些代码片段位于 `.vscode/astro-paper.code-snippets` 中。如果你使用 VS Code（或 Cursor），打开工作区后它们应该会自动可用。
+
+## 标注块
+
+AstroPaper 从 v6.1 开始支持标注块。它们使用由 `rehype-callouts`（Obsidian 主题）驱动的简单引用块语法。
+
+以下是最常用的类型：
+
+> [!NOTE]
+> 读者应当注意的补充信息。
+
+> [!TIP]
+> 有帮助的建议、快捷方式或最佳实践。
+
+> [!WARNING]
+> 可能出错或产生意外后果的情况。
+
+> [!DANGER]
+> 存在失败、数据丢失或行为错误的严重风险。
+
+> [!INFO]
+> 中性的说明性背景信息——紧急程度低于 note。
+
+> [!SUCCESS]
+> 确认某件事已成功或正确。
+
+受支持的完整类型列表包括：`NOTE`、`ABSTRACT`、`INFO`、`TODO`、`TIP`、`SUCCESS`、`QUESTION`、`WARNING`、`FAILURE`、`DANGER`、`BUG`、`EXAMPLE`、`QUOTE`——每种类型都有自己的图标和颜色。许多类型还支持别名（例如 `TIP` 可用 `HINT` 和 `IMPORTANT`，`WARNING` 可用 `CAUTION`）。完整参考请参阅 [rehype-callouts 文档](https://github.com/lin-stephanie/rehype-callouts)。
+
+### 可折叠标注块
+
+在类型后添加 `-` 可让标注块默认折叠，添加 `+` 则让它默认展开但可折叠：
+
+> [!WARNING]- 继续前请先阅读
+> 该内容在读者展开之前是隐藏的。适合用于较长的注意事项，否则会打断阅读节奏。
+
+> [!TIP]+ 进阶技巧（默认展开）
+> 该标注块初始为展开状态，但可以折叠。适合那些可选、但你仍希望在首次加载时就可见的细节内容。
+
+### 自定义标题
+
+在类型后添加文字，即可把默认的类型标签替换为任意你想要的标题：
+
+> [!NOTE] 你知道吗？
+> 类型之后的文字会成为标注块的标题。如果不写，则会自动使用类型名称。
+
+### 语法汇总
+
+```md
+> [!NOTE]
+> Supplementary information.
+
+> [!WARNING]- Collapsed by default
+> Hidden until expanded.
+
+> [!TIP]+ Expanded, but collapsible
+> Starts open.
+
+> [!DANGER] Custom title
+> Replaces the default heading.
+```
+
+## 文章中的目录
+
+包含 2 个及以上 `h2`/`h3` 标题的文章会自动生成目录：在宽屏上显示在文章旁边，在较小的屏幕上则隐藏在页面底部的浮动按钮之后。同一个按钮还可以带你回到顶部。
+
+如果要在某一篇文章中隐藏目录，请在其 frontmatter 中设置 `hideToc: true`。如果要在整个站点关闭目录，请在 `astro-paper.config.ts` 中设置 `features.toc: false`。
+
+> [!NOTE]
+> 较早版本的 AstroPaper 只有在文章中含有 `## Table of contents` 标题时才会生成目录。该标题已被弃用，并将在 v8 中失效，因此你可以把它从文章中删除。
+>
+> 主题也不再使用 `remark-toc` 和 `remark-collapse`。它们会一直安装到 v8，因此导入它们的自定义 `astro.config.ts` 仍可正常构建。在你移除它们之前，含有该标题的文章会同时显示两个目录。
+
+## 标题
+
+关于标题有一点需要注意。AstroPaper 文章使用 `title`（来自 frontmatter）作为文章的主标题。因此，文章中其余的标题应使用 `h2` \~ `h6`。
+
+这条规则并非强制，但出于视觉效果、无障碍和 SEO 方面的考虑，强烈建议遵守。
+
+## 语法高亮
+
+AstroPaper 默认使用 [Shiki](https://shiki.style/) 作为语法高亮器，并配合 [@shikijs/transformers](https://shiki.style/packages/transformers) 增强围栏代码块。如果你不想使用这些 transformer，可以把它们移除：
+
+```bash
+pnpm remove @shikijs/transformers
+```
+
+```ts file="astro.config.ts"
+// ...
+// [!code --:5]
+import {
+  transformerNotationDiff,
+  transformerNotationHighlight,
+  transformerNotationWordHighlight,
+} from "@shikijs/transformers";
+
+export default defineConfig({
+  // ...
+  markdown: {
+    processor: unified({
+      // ...
+    }),
+    shikiConfig: {
+      themes: { light: "min-light", dark: "night-owl" },
+      defaultColor: false,
+      wrap: false,
+      transformers: [
+        transformerFileName({ style: "v2", hideDot: false }),
+        // [!code --:3]
+        transformerNotationHighlight(),
+        transformerNotationWordHighlight(),
+        transformerNotationDiff({ matchAlgorithm: "v3" }),
+      ],
+    },
+  },
+  // ...
+});
+```
+
+## 为文章内容存放图片
+
+下面介绍两种存放图片并在 markdown 文件中使用它们的方法。
+
+> [!IMPORTANT]
+> 如果你需要在 markdown 中为优化后的图片设置样式，应该[使用 MDX](https://docs.astro.build/en/guides/images/#images-in-mdx-files)。
+
+### 存放在 `src/assets/` 目录中（推荐）
+
+你可以把图片存放在 `src/assets/` 目录中。这些图片会由 Astro 通过 [Image Service API](https://docs.astro.build/en/reference/image-service-reference/) 自动优化。
+
+你可以使用相对路径或别名路径（`@/assets/`）来引用这些图片。
+
+示例：假设你想显示路径为 `src/assets/images/example.jpg` 的 `example.jpg`。
+
+```md
+![something](@/assets/images/example.jpg)
+
+<!-- OR -->
+
+![something](../../assets/images/example.jpg)
+
+<!-- Using img tag or Image component won't work in markdown ❌ -->
+<img src="@/assets/images/example.jpg" alt="something">
+<!-- ^^ This is wrong -->
+```
+
+> [!TIP]
+> 从技术上讲，你可以把图片存放在 `src` 下的任意目录中。`src/assets` 只是一个建议。
+
+### 存放在 `public/` 目录中
+
+你可以把图片存放在 `public/` 目录中。请注意，存放在 `public/` 中的图片不会被 Astro 处理，也就是说它们不会被优化，你需要自行处理图片优化。
+
+对于这些图片，请使用绝对路径。它们可以通过 [markdown 图片语法](https://www.markdownguide.org/basic-syntax/#images-1) 或 HTML 的 `img` 标签来显示。
+
+示例：假设 `example.jpg` 位于 `public/assets/images/example.jpg`。
+
+```md
+![something](/assets/images/example.jpg)
+
+<!-- OR -->
+
+<img src="/assets/images/example.jpg" alt="something">
+```
+
+## 附加内容
+
+### 图片压缩
+
+> [!WARNING]
+> 在文章中放入图片时（尤其是 `public/` 目录中的图片），请先进行压缩。未优化的图片会显著影响页面性能。
+
+推荐的图片压缩网站：
+
+- [TinyPng](https://tinypng.com/)
+- [TinyJPG](https://tinyjpg.com/)
+
+### OG 图片
+
+如果文章没有指定 OG 图片，将使用默认的 OG 图片。虽然不是必需的，但建议在 frontmatter 中指定一张与文章相关的 OG 图片。OG 图片的推荐尺寸为 **_1200 X 640_** 像素。
+
+> [!TIP]
+> 从 AstroPaper v1.4.0 开始，如果未指定 OG 图片，系统会自动生成。请查看[该公告](https://astro-paper.pages.dev/posts/dynamic-og-image-generation-in-astropaper-blog-posts/)。

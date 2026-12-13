@@ -76,6 +76,25 @@ export default defineConfig({
       styles: ["normal", "italic"],
       formats: ["woff", "ttf"],
     },
+    {
+      name: "Noto Serif SC",
+      cssVariable: "--font-noto-serif-sc",
+      provider: fontProviders.npm(),
+      fallbacks: ["serif"],
+      weights: [400, 700],
+      styles: ["normal"],
+    },
+    // satori 不支持 woff2，且无法跨 unicode-range 切片补字，
+    // 所以 OG 图片单独用 Google 提供的完整 TTF。
+    {
+      name: "Noto Serif SC",
+      cssVariable: "--font-noto-serif-sc-og",
+      provider: fontProviders.google(),
+      fallbacks: ["serif"],
+      weights: [400, 700],
+      styles: ["normal"],
+      formats: ["ttf"],
+    },
   ],
   env: {
     schema: {
