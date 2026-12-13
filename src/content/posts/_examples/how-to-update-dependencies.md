@@ -6,9 +6,9 @@ modDatetime: 2026-11-01T10:00:00.000Z
 slug: how-to-update-dependencies
 featured: false
 draft: false
-ogImage: ../../assets/images/forrest-gump-quote.png
+ogImage: ../../../assets/images/forrest-gump-quote.png
 tags:
-  - FAQ
+  - demo
 description: How to update project dependencies and AstroPaper template.
 ---
 

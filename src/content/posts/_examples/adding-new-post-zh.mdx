@@ -7,7 +7,7 @@ slug: adding-new-posts-in-astropaper-theme-zh
 featured: true
 draft: false
 tags:
-  - docs
+  - demo
 description: "使用 AstroPaper 主题创建或添加新文章时的一些规则与建议。"
 ---
 import ResponsiveTable from '@/components/ResponsiveTable.astro';
@@ -101,7 +101,7 @@ tags:
   - some
   - example
   - tags
-ogImage: ../../assets/images/example.png # src/assets/images/example.png
+ogImage: ../../../assets/images/example.png # src/assets/images/example.png
 # ogImage: "https://example.org/remote-image.png" # remote URL
 description: This is the example description of the example post.
 canonicalURL: https://example.org/my-article-was-already-posted-here
@@ -253,7 +253,7 @@ export default defineConfig({
 
 <!-- OR -->
 
-![something](../../assets/images/example.jpg)
+![something](../../../assets/images/example.jpg)
 
 <!-- Using img tag or Image component won't work in markdown ❌ -->
 <img src="@/assets/images/example.jpg" alt="something">

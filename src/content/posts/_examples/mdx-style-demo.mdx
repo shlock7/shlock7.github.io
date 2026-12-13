@@ -1,0 +1,173 @@
+---
+title: MDX 样式一览（mdx）
+pubDatetime: 2026-12-13T10:30:00Z
+description: 展示 MDX 相对 Markdown 的扩展能力：引入组件、JSX 表达式、变量与条件渲染，以及优化的图片组件。
+tags:
+  - demo
+draft: false
+---
+
+import { Image } from "astro:assets";
+import ResponsiveTable from "@/components/ResponsiveTable.astro";
+import LinkButton from "@/components/LinkButton.astro";
+import Tag from "@/components/Tag.astro";
+import quote from "@/assets/images/forrest-gump-quote.png";
+
+MDX = Markdown + JSX。普通 Markdown 语法（标题、列表、表格、代码块、Callouts、图片）全部照旧可用，见《Markdown 样式一览（md）》。这篇只演示多出来的部分。
+
+## 引入并使用组件
+
+### ResponsiveTable
+
+主题自带的表格容器，窄屏可横向滚动，`variant` 支持 `minimal`、`striped`、`striped-minimal`。
+
+<ResponsiveTable variant="striped-minimal">
+
+| 组件 | 作用 |
+| --- | --- |
+| `ResponsiveTable` | 表格容器 |
+| `LinkButton` | 链接按钮 |
+| `Tag` | 标签链接 |
+
+</ResponsiveTable>
+
+### LinkButton
+
+<LinkButton href="https://docs.astro.build/en/guides/mdx/" class="underline">
+  Astro MDX 文档
+</LinkButton>
+
+### Tag
+
+`Tag` 渲染的是 `<li>`，需要放在 `<ul>` 里：
+
+<ul class="flex flex-wrap gap-4">
+  <Tag tag="docs" tagName="docs" />
+  <Tag tag="demo" tagName="demo" size="sm" />
+</ul>
+
+## 优化的图片
+
+`astro:assets` 的 `<Image />` 可以控制宽高与输出格式：
+
+<Image src={quote} alt="Forrest Gump 台词" width={640} />
+
+带图注的图片用 `<figure>`：
+
+<figure>
+  <Image src={quote} alt="Forrest Gump 台词" width={480} />
+  <figcaption class="text-center">图注文字会降低不透明度</figcaption>
+</figure>
+
+## 变量、条件、循环
+
+MDX 正文就是一段 JSX 模块：可以用 `export const` 定义数据，用 `{表达式}` 把值嵌进文字、属性和组件里。
+
+export const site = "shlock7.github.io";
+export const posts = [
+  { title: "Markdown 样式一览", tags: ["docs", "demo"], featured: true },
+  { title: "MDX 样式一览", tags: ["docs", "demo"], featured: false },
+  { title: "如何配置 AstroPaper 主题", tags: ["configuration", "docs"], featured: true },
+];
+export const featuredPosts = posts.filter(post => post.featured);
+
+### 变量
+
+站点：{site}
+
+变量也能拼进属性：<a href={`https://${site}`}>{site}</a>
+
+变量也能传给组件：<LinkButton href={`https://${site}/posts/`}>文章列表</LinkButton>
+
+### 条件
+
+三元表达式：{featuredPosts.length > 0 ? `有 ${featuredPosts.length} 篇精选文章` : "暂时没有精选文章"}
+
+短路渲染：{featuredPosts.length > 0 && <p>下面只列出精选文章。</p>}
+
+条件样式：<span class={featuredPosts.length > 0 ? "text-accent" : "opacity-60"}>精选数量：{featuredPosts.length}</span>
+
+### 循环
+
+用 `.map()` 把数组渲染成列表，循环体里照样能写条件：
+
+<ul>
+  {posts.map(post => (
+    <li>
+      {post.title}
+      {post.featured && <strong>（精选）</strong>}
+      <span class="opacity-75"> · {post.tags.join(" / ")}</span>
+    </li>
+  ))}
+</ul>
+
+### 用数据渲染表格
+
+<table>
+  <thead>
+    <tr>
+      <th>标题</th>
+      <th>标签</th>
+      <th>精选</th>
+    </tr>
+  </thead>
+  <tbody>
+    {posts.map(post => (
+      <tr>
+        <td>{post.title}</td>
+        <td>{post.tags.join(", ")}</td>
+        <td>{post.featured ? "是" : "否"}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+### 定义一个小组件
+
+MDX 里可以把 JSX 赋给变量，当成组件复用：
+
+export const Badge = ({ children, tone = "default" }) => (
+  <span
+    class={`inline-block rounded border px-2 py-0.5 text-sm ${
+      tone === "accent" ? "border-accent text-accent" : "border-border"
+    }`}
+  >
+    {children}
+  </span>
+);
+
+<Badge>默认</Badge> <Badge tone="accent">强调色</Badge>
+
+循环里嵌套组件，并先做一次数据变换（把各篇文章的标签摊平成一个数组）：
+
+<div class="flex flex-wrap gap-2">
+  {posts
+    .flatMap(post => post.tags)
+    .map(tag => (
+      <Badge>{tag}</Badge>
+    ))}
+</div>
+
+## 内嵌 HTML
+
+可以直接写 HTML，并用 Tailwind 类名：
+
+<div class="border-border rounded border p-4">
+  普通的 <strong>HTML</strong> 也行，样式由主题的排版规则接管。
+</div>
+
+## 注意事项
+
+- MDX 里 `<` 和 `{` 会被当成 JSX 或表达式的开头，正文要写这两个字符时放进代码块或行内代码。
+- 组件标签内部要写 Markdown 时，标签前后各留一个空行。
+- `import` 的图片必须是真实存在的文件，否则构建报错。
+
+## 与 md 的对照
+
+| 能力 | md | mdx |
+| --- | --- | --- |
+| 标题、列表、表格、代码块、Callouts | 支持 | 支持 |
+| 引入并使用组件 | 不支持 | 支持 |
+| 变量、条件、循环 | 不支持 | 支持 |
+| `<Image />` 优化图片 | 不支持 | 支持 |
+| 内嵌 HTML 加 Tailwind 类名 | 有限 | 支持 |

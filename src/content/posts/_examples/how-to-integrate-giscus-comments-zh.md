@@ -7,9 +7,7 @@ slug: how-to-integrate-giscus-comments-zh
 featured: false
 draft: false
 tags:
-  - astro
-  - blog
-  - docs
+  - demo
 description: 使用 Giscus 为托管在 GitHub Pages 上的静态博客添加评论功能。
 ---
 

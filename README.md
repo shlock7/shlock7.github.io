@@ -1,166 +1,133 @@
-# AstroPaper 📄
+# shlock7.github.io
 
-![AstroPaper](public/default-og.jpg)
-[![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/community/file/1356898632249991861)
-![Typescript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![GitHub](https://img.shields.io/github/license/satnaing/astro-paper?color=%232F3741&style=for-the-badge)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white&style=for-the-badge)](https://conventionalcommits.org)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg?style=for-the-badge)](http://commitizen.github.io/cz-cli/)
+我的个人博客，基于 [AstroPaper](https://github.com/satnaing/astro-paper) 主题搭建，静态构建后发布在 GitHub Pages。
 
-AstroPaper is a minimal, responsive, accessible and SEO-friendly Astro blog theme. This theme is designed and crafted based on [my personal blog](https://satnaing.dev/blog).
+- 站点：https://shlock7.github.io
+- 仓库：https://github.com/shlock7/shlock7.github.io
 
-Read [the blog posts](https://astro-paper.pages.dev/posts/) or check [the README Documentation Section](#-documentation) for more info.
+## 技术栈
 
-## 🔥 Features
+| 能力   | 用到的                                              |
+| ------ | --------------------------------------------------- |
+| 框架   | Astro 7（静态输出）                                 |
+| 样式   | Tailwind CSS v4                                     |
+| 内容   | Markdown / MDX（Astro Content Collections）         |
+| 搜索   | Pagefind（构建后生成索引）                          |
+| 分享图 | Satori + Sharp 动态生成 OG 图片                     |
+| 字体   | Astro Fonts API（Noto Serif SC + Google Sans Code） |
 
-- [x] type-safe markdown
-- [x] super fast performance
-- [x] accessible (Keyboard/VoiceOver)
-- [x] responsive (mobile ~ desktops)
-- [x] SEO-friendly
-- [x] light & dark mode
-- [x] static search ([Pagefind](https://pagefind.app/))
-- [x] draft posts & pagination
-- [x] sitemap & rss feed
-- [x] MDX support
-- [x] table of contents beside posts
-- [x] followed best practices
-- [x] highly customizable
-- [x] dynamic OG image generation for blog posts ([Blog Post](https://astro-paper.pages.dev/posts/dynamic-og-image-generation-in-astropaper-blog-posts/))
-- [x] i18n ready
+主题自带：明暗模式、标签与归档页、文章目录、RSS、sitemap、草稿与分页。
 
-_Note: I've tested screen-reader accessibility of AstroPaper using **VoiceOver** on Mac and **TalkBack** on Android. I couldn't test all other screen-readers out there. However, accessibility enhancements in AstroPaper should be working fine on others as well._
+## 目录结构
 
-## ✅ Lighthouse Score
+```
+astro-paper.config.ts   站点信息与功能开关（标题、作者、社交链接、分享按钮等）
+astro.config.ts         Astro 配置（字体、集成、Markdown 处理）
+src/content/posts/      文章（.md / .mdx）
+src/content/pages/      独立页面（关于页）
+src/pages/              路由；og.png.ts 与 posts/[...slug]/index.png.ts 负责 OG 图片
+src/layouts/            页面骨架（含 <Font /> 字体引入）
+src/styles/             theme.css（设计变量与字体映射）、typography.css（正文排版）
+src/utils/              文章路径、目录树、代码块转换等工具
+src/assets/icons/       界面图标；socials/ 下是社交与分享按钮图标
+public/                 静态资源（favicon、默认 OG 图）
+.github/workflows/      deploy.yml（发布）、ci.yml（PR 检查）
+```
 
-<p align="center">
-  <a href="https://pagespeed.web.dev/report?url=https%3A%2F%2Fastro-paper.pages.dev%2F&form_factor=desktop">
-    <img width="710" alt="AstroPaper Lighthouse Score" src="AstroPaper-lighthouse-score.svg">
-  </a>
-</p>
+## 本地开发
 
-## 🚀 Project Structure
+要求：Node >= 22.23.4（CI 用 Node 24）、pnpm。
 
-Inside of AstroPaper, you'll see the following folders and files:
+| 命令                        | 作用                                      |
+| --------------------------- | ----------------------------------------- |
+| `pnpm install`              | 安装依赖                                  |
+| `pnpm dev`                  | 启动开发服务器                            |
+| `pnpm build`                | `astro check` → 构建 → 生成 Pagefind 索引 |
+| `pnpm preview`              | 本地预览构建产物                          |
+| `pnpm format` / `pnpm lint` | Prettier 格式化 / ESLint 检查             |
+
+### 已知问题：本地构建拉不到 Google 字体
+
+`pnpm build` 会从 Google Fonts 下载字体，直连被阻断时报 `UND_ERR_CONNECT_TIMEOUT` 或 `CannotFetchFontFile`。这是网络问题而非配置问题，GitHub Actions 上构建正常。
+
+本地要完整构建，需要让 Node 走代理（Node 23 不支持 `NODE_USE_ENV_PROXY`，需 Node >= 24）：
 
 ```bash
-/
-├── public/
-│   ├── pagefind/          # auto-generated on build
-│   ├── favicon.svg
-│   └── default-og.jpg
-├── src/
-│   ├── assets/
-│   │   ├── icons/
-│   │   └── images/
-│   ├── components/
-│   ├── content/
-│   │   ├── pages/
-│   │   │   └── about.md
-│   │   └── posts/
-│   │       └── some-blog-posts.md
-│   ├── i18n/
-│   ├── layouts/
-│   ├── pages/
-│   ├── scripts/
-│   ├── styles/
-│   ├── types/
-│   ├── utils/
-│   ├── config.ts
-│   └── content.config.ts
-├── astro-paper.config.ts  # user-defined configurations
-└── astro.config.ts
+NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 pnpm build
 ```
 
-All blog posts are stored in the `src/content/posts/` directory. You can organise posts into subdirectories — the subdirectory name becomes part of the post URL.
+## 写文章
 
-## 📖 Documentation
+文章放在 `src/content/posts/`，新建 `.md` 或 `.mdx` 文件即可。
 
-Documentation can be read in two formats\_ _markdown_ & _blog post_.
+- 文件名不要以 `_` 开头，否则不会被发布。
+- 以 `_` 开头的目录（如 `_color-schemes/`）只用于分组，不会出现在 URL 里。
+- 发布规则：`draft: true` 的文章不发布；`pubDatetime` 晚于构建当天（按站点时区）的文章在生产环境也不发布，开发环境下能看到。
 
-- Configuration - [markdown](src/content/posts/how-to-configure-astropaper-theme.md) | [blog post](https://astro-paper.pages.dev/posts/how-to-configure-astropaper-theme/)
-- Add Posts - [markdown](src/content/posts/adding-new-post.md) | [blog post](https://astro-paper.pages.dev/posts/adding-new-posts-in-astropaper-theme/)
-- Customize Color Schemes - [markdown](src/content/posts/customizing-astropaper-theme-color-schemes.md) | [blog post](https://astro-paper.pages.dev/posts/customizing-astropaper-theme-color-schemes/)
-- Predefined Color Schemes - [markdown](src/content/posts/predefined-color-schemes.md) | [blog post](https://astro-paper.pages.dev/posts/predefined-color-schemes/)
+frontmatter 字段：
 
-## 💻 Tech Stack
+| 字段                       | 必填 | 说明                           |
+| -------------------------- | ---- | ------------------------------ |
+| `title`                    | 是   | 文章标题                       |
+| `pubDatetime`              | 是   | 发布时间（ISO 8601）           |
+| `description`              | 是   | 摘要，用于列表页、SEO 与 RSS   |
+| `author`                   | 否   | 缺省用站点作者                 |
+| `modDatetime`              | 否   | 修改时间                       |
+| `slug`                     | 否   | 自定义 URL，缺省用文件名       |
+| `tags`                     | 否   | 缺省 `["others"]`              |
+| `featured`                 | 否   | 首页「精选」区块会展示         |
+| `draft`                    | 否   | 草稿                           |
+| `ogImage`                  | 否   | 指定分享图；写了就不再动态生成 |
+| `canonicalURL`             | 否   | 原文链接                       |
+| `hideToc` / `hideEditPost` | 否   | 隐藏目录 / 「编辑此页」链接    |
+| `timezone`                 | 否   | 覆盖站点时区                   |
 
-**Main Framework** - [Astro](https://astro.build/)  
-**Type Checking** - [TypeScript](https://www.typescriptlang.org/)  
-**Styling** - [TailwindCSS](https://tailwindcss.com/)  
-**UI/UX** - [Figma Design File](https://www.figma.com/community/file/1356898632249991861)  
-**Static Search** - [Pagefind](https://pagefind.app/)  
-**Icons** - [Tablers](https://tabler-icons.io/)  
-**Code Formatting** - [Prettier](https://prettier.io/)  
-**Deployment** - [Cloudflare Pages](https://pages.cloudflare.com/)  
-**Linting** - [ESLint](https://eslint.org)  
-**Dynamic OG images** - [Satori](https://github.com/vercel/satori) + [Sharp](https://sharp.pixelplumbing.com/) + [Astro Fonts](https://docs.astro.build/en/guides/fonts/)
+示例：
 
-## 👨🏻‍💻 Running Locally
-
-You can start using this project locally by running the following command in your desired directory:
-
-```bash
-# pnpm
-pnpm create astro@latest --template satnaing/astro-paper
-
-# npm
-npm create astro@latest -- --template satnaing/astro-paper
-
-# yarn
-yarn create astro --template satnaing/astro-paper
-
-# bun
-bun create astro@latest -- --template satnaing/astro-paper
-```
-
-Then start the project by running the following commands:
-
-```bash
-# install dependencies if you haven't done so in the previous step.
-pnpm install
-
-# start running the project
-pnpm dev
-```
-
-## Google Site Verification (optional)
-
-You can add your [Google Site Verification HTML tag](https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag) by setting `site.googleVerification` in `astro-paper.config.ts`:
-
-```ts file="astro-paper.config.ts"
-export default defineAstroPaperConfig({
-  site: {
-    // ...
-    googleVerification: "your-google-site-verification-value",
-  },
-  // ...
-});
-```
-
-> See [this discussion](https://github.com/satnaing/astro-paper/discussions/334#discussioncomment-10139247) for adding AstroPaper to the Google Search Console.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command          | Action                                                                                                                           |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`   | Installs dependencies                                                                                                            |
-| `pnpm dev`       | Starts local dev server at `localhost:4321`                                                                                      |
-| `pnpm build`     | Type-checks, builds the site, runs Pagefind indexing, and copies the index to `public/pagefind/`                                 |
-| `pnpm preview`   | Preview your build locally, before deploying                                                                                     |
-| `pnpm sync`      | Generates TypeScript types for all Astro modules. [Learn more](https://docs.astro.build/en/reference/cli-reference/#astro-sync). |
-| `pnpm astro ...` | Run CLI commands like `astro add`, `astro check`                                                                                 |
-
-## ✨ Feedback & Suggestions
-
-If you have any suggestions/feedback, you can contact me via [my email](mailto:satnaingdev+astropaper@gmail.com). Alternatively, feel free to open an issue if you find bugs or want to request new features.
-
-## 📜 License
-
-Licensed under the MIT License, Copyright © 2026
-
+```md
 ---
+title: 文章标题
+pubDatetime: 2026-12-13T10:00:00Z
+description: 一句话摘要
+tags:
+  - docs
+draft: false
+---
+```
 
-Made with 🤍 by [Sat Naing](https://satnaing.dev) 👨🏻‍💻 and [contributors](https://github.com/satnaing/astro-paper/graphs/contributors).
+每篇文章的分享图地址是 `https://shlock7.github.io/posts/<slug>/index.png`，也可以从页面源码的 `<meta property="og:image">` 里看到。
+
+## 站点配置
+
+改 `astro-paper.config.ts`：
+
+- `site`：正式地址 `url`、标题、简介、作者、`lang`、时区
+- `posts`：列表页与首页每页文章数
+- `features`：明暗模式、动态 OG、归档页、返回按钮、搜索、目录、「编辑此页」
+- `socials` / `shareLinks`：页头页脚的社交链接与文章底部的分享按钮，`name` 对应 `src/assets/icons/socials/` 下的图标文件名
+
+## 字体
+
+在 `astro.config.ts` 的 `fonts` 里配置了三项：
+
+| CSS 变量                  | 字体                      | 来源                                          | 用途       |
+| ------------------------- | ------------------------- | --------------------------------------------- | ---------- |
+| `--font-noto-serif-sc`    | Noto Serif SC（思源宋体） | npm `@fontsource/noto-serif-sc`（woff2 切片） | 正文       |
+| `--font-google-sans-code` | Google Sans Code          | Google Fonts                                  | 代码块     |
+| `--font-noto-serif-sc-og` | Noto Serif SC             | Google Fonts（完整 TTF）                      | 仅 OG 图片 |
+
+`src/styles/theme.css` 把 `--font-app` 指向思源宋体、`--font-mono` 指向 Google Sans Code；`src/styles/typography.css` 给 `code` 与 `pre` 加上 `font-mono`。
+
+OG 图片为什么要单独一条：Satori 不支持 woff2，也无法在同一个 family 的多个 unicode-range 切片之间补字，所以必须给它一份完整的 TTF。代价是构建产物里会多出两个约 14.8MB 的 TTF，它们只在构建期使用，浏览器不会加载。
+
+## 部署
+
+- 平台：GitHub Pages，Source 设为 **GitHub Actions**
+- 工作流：`.github/workflows/deploy.yml`，用官方 `withastro/action@v5` 构建、`actions/deploy-pages@v4` 发布
+- 触发：推送到 `main` 分支，或在 Actions 页面手动触发
+- 仓库名是 `<username>.github.io`，站点在根路径，无需配置 `base`
+- PR 会跑 `.github/workflows/ci.yml`（lint、格式检查、构建）
+
+## 致谢与许可
+
+主题来自 [satnaing/astro-paper](https://github.com/satnaing/astro-paper)，MIT 许可，详见 [LICENSE](LICENSE)。

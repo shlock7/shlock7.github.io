@@ -7,8 +7,7 @@ slug: dynamic-og-image-generation-in-astropaper-blog-posts-zh
 featured: false
 draft: false
 tags:
-  - docs
-  - release
+  - demo
 description: AstroPaper v1.4.0 的新功能，为博客文章引入动态 OG 图片生成。
 ---
 

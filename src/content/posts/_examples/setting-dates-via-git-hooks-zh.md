@@ -6,8 +6,7 @@ title: 如何使用 Git Hooks 设置创建日期和修改日期
 featured: false
 draft: false
 tags:
-  - docs
-  - FAQ
+  - demo
 canonicalURL: https://smale.codes/posts/setting-dates-via-git-hooks/
 description: 如何在 AstroPaper 上使用 Git Hooks 设置创建日期和修改日期
 ---

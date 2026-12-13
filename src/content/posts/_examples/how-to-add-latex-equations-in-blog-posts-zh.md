@@ -4,7 +4,7 @@ pubDatetime: 2024-09-08T20:58:52.737Z
 modDatetime: 2026-11-15T10:00:00.000Z
 title: 如何在 Astro 博客文章中添加 LaTeX 公式
 tags:
-  - docs
+  - demo
 description: 学习如何使用 Markdown、KaTeX 以及 remark/rehype 插件在 Astro 博客文章中添加 LaTeX 公式。
 ---
 
