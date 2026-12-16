@@ -2,6 +2,7 @@
 pubDatetime: 2026-12-14T09:00:00Z
 title: 《代码整洁之道》章节总结
 draft: false
+featured: true
 tags:
   - 读书笔记
 description: 《代码整洁之道》（Clean Code）全书 16 章的要点总结，涵盖命名、函数、注释、格式、对象与数据结构、错误处理、边界、单元测试、类、系统、迭代、并发编程，以及两个重构实战案例。
