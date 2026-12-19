@@ -182,6 +182,25 @@ const ogImage = ogImageUrl
   <Footer />
 </PostLayout>
 
+<script>
+  import "../../../scripts/mermaid";
+</script>
+
+<style is:global>
+  .mermaid-diagram {
+    margin-block: 1.5rem;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .mermaid-diagram svg {
+    display: block;
+    margin-inline: auto;
+    white-space: normal;
+    min-width: min(36rem, var(--diagram-width));
+  }
+</style>
+
 <script is:inline data-astro-rerun>
   function createProgressBar() {
     const progressContainer = document.createElement("div");
@@ -237,7 +256,7 @@ const ogImage = ogImageUrl
 
   function attachCopyButtons() {
     const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+    const codeBlocks = Array.from(document.querySelectorAll('pre:not([data-language="mermaid"])'));
 
     for (const codeBlock of codeBlocks) {
       const wrapper = document.createElement("div");
